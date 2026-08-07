@@ -19,15 +19,15 @@ BOT_TOKEN = os.getenv("BOT_TOKEN")
 API_ID = int(os.getenv("API_ID", 0))
 DATABASE_URL = os.getenv("DATABASE_URL")
 
-if not TOKEN:
-    raise ValueError("❌ TOKEN topilmadi! Render Environment Variables ni tekshiring.")
+if not BOT_TOKEN:
+    raise ValueError("❌ BOT_TOKEN topilmadi! Render Environment Variables ni tekshiring.")
 
 if not DATABASE_URL:
     raise ValueError("❌ DATABASE_URL topilmadi!")
 
 logging.basicConfig(level=logging.INFO)
 
-bot = Bot(token=TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
 dp = Dispatcher()
 
 class SearchState(StatesGroup):

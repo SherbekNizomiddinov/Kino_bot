@@ -15,8 +15,8 @@ from aiogram.types import ReplyKeyboardMarkup, KeyboardButton
 import asyncpg
 
 load_dotenv()
-TOKEN = os.getenv("TOKEN")
-ADMIN_ID = int(os.getenv("ADMIN_ID", 0))
+BOT_TOKEN = os.getenv("BOT_TOKEN")
+API_ID = int(os.getenv("API_ID", 0))
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 if not TOKEN:

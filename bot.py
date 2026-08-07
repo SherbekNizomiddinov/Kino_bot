@@ -14,13 +14,19 @@ from aiogram.types import ReplyKeyboardMarkup, KeyboardButton
 
 import asyncpg
 
-
-# ===================== SOZLAMALAR =====================
+load_dotenv()
 TOKEN = os.getenv("TOKEN")
 ADMIN_ID = int(os.getenv("ADMIN_ID", 0))
 DATABASE_URL = os.getenv("DATABASE_URL")
 
-logging.basicConfig(level=logging.DEBUG)
+if not TOKEN:
+    raise ValueError("❌ TOKEN topilmadi! Render Environment Variables ni tekshiring.")
+
+if not DATABASE_URL:
+    raise ValueError("❌ DATABASE_URL topilmadi!")
+
+logging.basicConfig(level=logging.INFO)
+
 bot = Bot(token=TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
 dp = Dispatcher()
 
@@ -33,7 +39,13 @@ def get_main_menu():
 # ===================== DATABASE =====================
 async def get_db_pool():
     try:
-        pool = await asyncpg.create_pool(DATABASE_URL)
+        pool = await asyncpg.create_pool(
+            DATABASE_URL,
+            min_size=1,
+            max_size=10,
+            command_timeout=60,
+            ssl='require'
+        )
         print("✅ PostgreSQL ga muvaffaqiyatli ulandi!")
         return pool
     except Exception as e:
@@ -216,20 +228,15 @@ async def clear_all_movies(message: types.Message, pool):
     print("🗑️ Baza tozalandi!")
 
 # ===================== MAIN =====================
-async def get_db_pool():
-    try:
-        pool = await asyncpg.create_pool(
-            DATABASE_URL,
-            min_size=1,
-            max_size=10,
-            command_timeout=60,
-            ssl='require'          # ← Muhim!
-        )
-        print("✅ PostgreSQL ga muvaffaqiyatli ulandi!")
-        return pool
-    except Exception as e:
-        print(f"❌ DB ulanish xatosi: {e}")
-        raise
+async def main():
+    pool = await get_db_pool()
+    await init_db(pool)
+    
+    dp.message.middleware(DatabaseMiddleware(pool))
+    dp.channel_post.middleware(DatabaseMiddleware(pool))
+    
+    print("🚀 Bot va Database muvaffaqiyatli ishga tushdi!")
+    await dp.start_polling(bot)
 
 if __name__ == "__main__":
     asyncio.run(main())
